@@ -1,0 +1,330 @@
+{
+  "old_single_idx": {
+    "page1_half_100co": {
+      "ms": 1104.89,
+      "queries": 2,
+      "result": 20
+    },
+    "page1_group_3co": {
+      "ms": 79.0,
+      "queries": 2,
+      "result": 20
+    },
+    "page1_late_1co": {
+      "ms": 99.06,
+      "queries": 2,
+      "result": 20
+    },
+    "page1_outsider_0co": {
+      "ms": 3.98,
+      "queries": 2,
+      "result": 0
+    },
+    "page1_admin": {
+      "ms": 4.64,
+      "queries": 3,
+      "result": 20
+    },
+    "exact_count_half": {
+      "ms": 897.71,
+      "queries": 2,
+      "result": 250000
+    },
+    "bounded_count_half": {
+      "ms": 7.26,
+      "queries": 2,
+      "result": 1001
+    },
+    "point_check_1row": {
+      "ms": 3.03,
+      "queries": 2,
+      "result": true
+    },
+    "field_vis_20rows": {
+      "ms": 0.01,
+      "queries": 0,
+      "result": 0
+    },
+    "bulk_1000_check": {
+      "ms": 55.16,
+      "queries": 2,
+      "result": 1000
+    },
+    "create_1_row": {
+      "ms": 4.57,
+      "queries": 9,
+      "result": 9000006
+    },
+    "create_1000_rows": {
+      "ms": 959.81,
+      "queries": 1005,
+      "result": 1000
+    },
+    "update_1_row": {
+      "ms": 5.65,
+      "queries": 8,
+      "result": 1
+    },
+    "update_1000_rows": {
+      "ms": 339.35,
+      "queries": 66,
+      "result": 1000
+    },
+    "delete_1_row": {
+      "ms": 11.46,
+      "queries": 24,
+      "result": 1
+    },
+    "delete_1000_rows": {
+      "ms": 7482.66,
+      "queries": 100,
+      "result": 1000
+    }
+  },
+  "new_single_idx": {
+    "page1_half_100co": {
+      "ms": 3.03,
+      "queries": 6,
+      "result": 20
+    },
+    "page1_group_3co": {
+      "ms": 3.52,
+      "queries": 11,
+      "result": 20
+    },
+    "page1_late_1co": {
+      "ms": 35.04,
+      "queries": 6,
+      "result": 20
+    },
+    "page1_outsider_0co": {
+      "ms": 1.53,
+      "queries": 5,
+      "result": 0
+    },
+    "page1_admin": {
+      "ms": 1.53,
+      "queries": 6,
+      "result": 20
+    },
+    "exact_count_half": {
+      "ms": 19.07,
+      "queries": 6,
+      "result": 250000
+    },
+    "bounded_count_half": {
+      "ms": 3.74,
+      "queries": 6,
+      "result": 1001
+    },
+    "point_check_1row": {
+      "ms": 1.94,
+      "queries": 5,
+      "result": true
+    },
+    "field_vis_20rows": {
+      "ms": 1.54,
+      "queries": 3,
+      "result": 20
+    },
+    "bulk_1000_check": {
+      "ms": 2.75,
+      "queries": 6,
+      "result": 1000
+    },
+    "create_1_row": {
+      "ms": 3.34,
+      "queries": 11,
+      "result": 10000006
+    },
+    "create_1000_rows": {
+      "ms": 18.88,
+      "queries": 11,
+      "result": 1000
+    },
+    "update_1_row": {
+      "ms": 4.59,
+      "queries": 12,
+      "result": 1
+    },
+    "update_1000_rows": {
+      "ms": 12.25,
+      "queries": 7,
+      "result": 1000
+    },
+    "delete_1_row": {
+      "ms": 2.97,
+      "queries": 10,
+      "result": 1
+    },
+    "delete_1000_rows": {
+      "ms": 17.48,
+      "queries": 10,
+      "result": 1000
+    }
+  },
+  "old_composite_idx": {
+    "page1_half_100co": {
+      "ms": 901.81,
+      "queries": 2,
+      "result": 20
+    },
+    "page1_group_3co": {
+      "ms": 78.29,
+      "queries": 2,
+      "result": 20
+    },
+    "page1_late_1co": {
+      "ms": 66.23,
+      "queries": 2,
+      "result": 20
+    },
+    "page1_outsider_0co": {
+      "ms": 2.74,
+      "queries": 2,
+      "result": 0
+    },
+    "page1_admin": {
+      "ms": 3.33,
+      "queries": 3,
+      "result": 20
+    },
+    "exact_count_half": {
+      "ms": 874.8,
+      "queries": 2,
+      "result": 250000
+    },
+    "bounded_count_half": {
+      "ms": 6.87,
+      "queries": 2,
+      "result": 1001
+    },
+    "point_check_1row": {
+      "ms": 2.88,
+      "queries": 2,
+      "result": true
+    },
+    "field_vis_20rows": {
+      "ms": 0.01,
+      "queries": 0,
+      "result": 0
+    },
+    "bulk_1000_check": {
+      "ms": 54.09,
+      "queries": 2,
+      "result": 1000
+    },
+    "create_1_row": {
+      "ms": 4.51,
+      "queries": 9,
+      "result": 9000006
+    },
+    "create_1000_rows": {
+      "ms": 913.7,
+      "queries": 1005,
+      "result": 1000
+    },
+    "update_1_row": {
+      "ms": 5.85,
+      "queries": 8,
+      "result": 1
+    },
+    "update_1000_rows": {
+      "ms": 439.34,
+      "queries": 66,
+      "result": 1000
+    },
+    "delete_1_row": {
+      "ms": 12.92,
+      "queries": 24,
+      "result": 1
+    },
+    "delete_1000_rows": {
+      "ms": 7439.92,
+      "queries": 100,
+      "result": 1000
+    }
+  },
+  "new_composite_idx": {
+    "page1_half_100co": {
+      "ms": 2.64,
+      "queries": 6,
+      "result": 20
+    },
+    "page1_group_3co": {
+      "ms": 3.34,
+      "queries": 11,
+      "result": 20
+    },
+    "page1_late_1co": {
+      "ms": 2.1,
+      "queries": 6,
+      "result": 20
+    },
+    "page1_outsider_0co": {
+      "ms": 2.62,
+      "queries": 5,
+      "result": 0
+    },
+    "page1_admin": {
+      "ms": 1.95,
+      "queries": 6,
+      "result": 20
+    },
+    "exact_count_half": {
+      "ms": 10.17,
+      "queries": 6,
+      "result": 250000
+    },
+    "bounded_count_half": {
+      "ms": 2.78,
+      "queries": 6,
+      "result": 1001
+    },
+    "point_check_1row": {
+      "ms": 1.4,
+      "queries": 5,
+      "result": true
+    },
+    "field_vis_20rows": {
+      "ms": 0.94,
+      "queries": 3,
+      "result": 20
+    },
+    "bulk_1000_check": {
+      "ms": 2.75,
+      "queries": 6,
+      "result": 1000
+    },
+    "create_1_row": {
+      "ms": 3.15,
+      "queries": 11,
+      "result": 10000006
+    },
+    "create_1000_rows": {
+      "ms": 20.12,
+      "queries": 11,
+      "result": 1000
+    },
+    "update_1_row": {
+      "ms": 4.39,
+      "queries": 12,
+      "result": 1
+    },
+    "update_1000_rows": {
+      "ms": 13.25,
+      "queries": 7,
+      "result": 1000
+    },
+    "delete_1_row": {
+      "ms": 2.4,
+      "queries": 10,
+      "result": 1
+    },
+    "delete_1000_rows": {
+      "ms": 19.0,
+      "queries": 10,
+      "result": 1000
+    }
+  }
+}

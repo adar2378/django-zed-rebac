@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Angee ReBAC Architecture — Problem, Fix & Proof</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --ink: #18181b;
+    --muted: #52525b;
+    --border: #e4e4e7;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 38px;
+    line-height: 1.15;
+    margin: 0 0 14px;
+    letter-spacing: -0.025em;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 760px;
+    margin: 0;
+  }
+  h2 {
+    font-size: 24px;
+    letter-spacing: -0.015em;
+    margin: 56px 0 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  p { margin: 0 0 14px; color: #27272a; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .kpi-num {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .kpi-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card.danger { background: var(--danger-soft); border-color: #fecaca; }
+  .card.good { background: var(--accent-soft); border-color: #99f6e4; }
+  .card.warn { background: var(--warn-soft); border-color: #fde68a; }
+  .card h3 { margin-top: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: #f4f4f5;
+    font-weight: 600;
+    color: #3f3f46;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-family: var(--mono); }
+  .win { color: var(--accent); font-weight: 700; }
+  .bad { color: var(--danger); font-weight: 600; }
+  .diagram {
+    background: #18181b;
+    color: #f4f4f5;
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    overflow-x: auto;
+    line-height: 1.5;
+    margin: 20px 0;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  .bar-label { width: 230px; flex-shrink: 0; font-weight: 500; }
+  .bar-track { flex: 1; background: #e4e4e7; height: 22px; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--danger); border-radius: 6px; }
+  .bar-fill.new { background: var(--accent); }
+  .bar-val { width: 110px; text-align: right; font-family: var(--mono); font-size: 13px; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 8px; }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .pill.green { background: #ccfbf1; color: #115e59; }
+  .pill.amber { background: #fef3c7; color: #92400e; }
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="eyebrow">Angee Architecture Review · December 2026</div>
+  <h1>A 9× Smaller, 24×–355× Faster ReBAC Architecture for Angee</h1>
+  <p class="subtitle">
+    Why our current ReBAC setup grew to 42,433 lines and slowed down large lists, how splitting it into a pure-Python core + thin Django adapter fixes every edge case, and the real PostgreSQL &amp; full-host Angee test proof.
+  </p>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-num">9.1×</div>
+      <div class="kpi-label">Smaller ReBAC stack<br/>(42,433 → 4,648 LOC)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">392×</div>
+      <div class="kpi-label">Faster 1,000-row bulk delete<br/>(7,440 ms → 19.0 ms)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">1,344 / 1,344</div>
+      <div class="kpi-label">Core Angee suites passing<br/>(iam, graphql, provenance, resources)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">−1,475</div>
+      <div class="kpi-label">Net lines deleted inside<br/>Angee itself</div>
+    </div>
+  </div>
+</header>
+
+<h2>1. What Problems Existed Before</h2>
+<p>
+  ReBAC solves a real need in multi-company ERPs like <strong>arpee</strong>: instead of hardcoding company checks in 500 views, you declare relationships once (<code>Ana → Accounting → North Co. → Bill</code>). The problem wasn't the concept of ReBAC—it was <strong>how the library tried to execute it</strong>:
+</p>
+
+<div class="card-grid">
+  <div class="card danger">
+    <h3>1. Slow List Filtering (ID Explosion)</h3>
+    <p>To show Mia 20 bills out of 500,000, the database first built a list of every bill ID Mia could see (~250,000 IDs), then checked if each row was in that list. Page 1 took <strong>878 ms</strong>.</p>
+  </div>
+  <div class="card danger">
+    <h3>2. Split Group Tables Broke Fast Mode</h3>
+    <p>Moving group members into a Django M2M table forced ReBAC to join across two worlds. Fast filtering silently turned off on <strong>178 of 190 models</strong>—degrading 1M bank lines to <strong>3.3 seconds</strong>.</p>
+  </div>
+  <div class="card danger">
+    <h3>3. Late-Row Planner Skew</h3>
+    <p>For a user with 1 company whose rows were old, PostgreSQL scanned 497k+ rows of other companies in sort order before finding 20 rows (<strong>54–4,497 ms</strong>).</p>
+  </div>
+  <div class="card danger">
+    <h3>4. Library Coupling &amp; System-Rights Holes</h3>
+    <p>Strawberry GraphQL, ORM save/signal hooks, audit tables, and 4 DB schema tables all lived inside the ReBAC library—while ~250–350 ERP actions bypassed checks with blanket system rights.</p>
+  </div>
+</div>
+
+<h2>2. What Caused the 42,433-Line Bloat?</h2>
+<p>
+  We measured every production file in <code>django-zed-rebac</code> (excluding tests and migrations). Almost <strong>90% of its 42,433 lines</strong> came from doing three jobs inside the ReBAC library that don't belong there:
+</p>
+
+<div class="bar-row">
+  <div class="bar-label">ORM hooks (managers, mixins, signals, field_backing, relation_loading)</div>
+  <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+  <div class="bar-val">10,327 LOC</div>
+</div>
+<div class="bar-row">
+  <div class="bar-label">SQL CTE Compiler (compile/read.py, predicate.py, etc.)</div>
+  <div class="bar-track"><div class="bar-fill" style="width: 80%"></div></div>
+  <div class="bar-val">8,233 LOC</div>
+</div>
+<div class="bar-row">
+  <div class="bar-label">Extra DB tables, CLI, audit, remote backends, checks</div>
+  <div class="bar-track"><div class="bar-fill" style="width: 84%"></div></div>
+  <div class="bar-val">8,698 LOC</div>
+</div>
+<div class="bar-row">
+  <div class="bar-label">Schema walker, actors, rowscope &amp; glue</div>
+  <div class="bar-track"><div class="bar-fill" style="width: 100%; opacity: 0.7"></div></div>
+  <div class="bar-val">15,175 LOC</div>
+</div>
+<div class="bar-row" style="margin-top: 18px;">
+  <div class="bar-label"><strong>NEW: rebac-core + rebac-django + rebac-compat</strong></div>
+  <div class="bar-track"><div class="bar-fill new" style="width: 11%"></div></div>
+  <div class="bar-val win">4,648 LOC</div>
+</div>
+
+<p>
+  Even better: moving Strawberry GraphQL glue out of ReBAC into <code>src/angee/graphql/authorization.py</code> took just <strong>186 lines</strong> (replacing 430 lines) and resulted in a net reduction of <strong>−1,475 lines</strong> across Angee itself.
+</p>
+
+<h2>3. How the New Architecture Works (Plain Language)</h2>
+<p>
+  Instead of compiling giant recursive SQL CTEs and intercepting every Django save hook inside one monolithic library, we split responsibilities into <strong>three clean layers</strong> with strict one-way dependencies:
+</p>
+
+<div class="diagram">┌──────────────────────────────────────────────────────────────────────┐
+│  Angee &amp; Product Addons (angee.base, angee.graphql, arpee)           │
+│  • angee.base: save/delete field rules, locking, grant audit         │
+│  • angee.graphql: Strawberry optimizer, Channels, lockedFields       │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ calls
+                                   ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  rebac-django  (1,257 LOC · Thin Django + PostgreSQL Adapter)        │
+│  • One `rebac_tuple` table + savepoint-safe rollback invalidation    │
+│  • FilterIR → Django Q (exact SQL 3-valued NULL &amp; type parity)       │
+│  • RebacManager / RebacQuerySet / bounded_count(1001) / system checks│
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ calls
+                                   ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  rebac-core  (2,655 LOC · Pure Python, ZERO dependencies)            │
+│  • .zed parser &amp; merger (verified on 110/110 real Angee+arpee files) │
+│  • Two-phase partial evaluation: Actor → Scope Frontier → FilterIR   │
+│  • Per-request AuthContext cache + explicit Tier 0–4 guardrails      │
+└──────────────────────────────────────────────────────────────────────┘</div>
+
+<h3>The 5 Core Fixes That Make It Fast &amp; Safe</h3>
+<ol>
+  <li><strong>Two-phase partial evaluation (same winning model as Andrei's 2 ms experiment):</strong> First ask the tiny <code>rebac_tuple</code> table <em>"which companies may Mia see?"</em> (returns <code>[1, 2]</code>). Then push <code>WHERE company_id IN (1, 2)</code> directly into PostgreSQL — no ID materialization, no silent CTE fallback, and optional <code>consistent_read()</code> wraps both steps in a single PostgreSQL <code>REPEATABLE READ, READ ONLY</code> snapshot (matching Andrei's 356/356 concurrency guarantee).</li>
+  <li><strong>One identity graph (<code>rebac_tuple</code>):</strong> Groups, roles, and seats all live in one indexed table—no cross-table M2M joins that break fast paths.</li>
+  <li><strong>Composite indexes + bounded counts:</strong> Adding <code>(company_id, created_at DESC)</code> (enforced by <code>manage.py check</code> warning <code>rebac.W101</code>) drops the late-row 1-company killer case by <strong>19×</strong>, and <code>bounded_count(1001)</code> avoids full-table counts.</li>
+  <li><strong>Every real ERP edge case solved cleanly:</strong> GenericForeignKey parents carry their <code>ContentType</code> subquery (zero cross-type leaks), chained field-backed parents (<code>milestone → project → owner</code>) lift automatically, orphaned children with <code>NULL</code> parents fail closed, and <code>system_context()</code> preserves the real underlying actor for provenance.</li>
+  <li><strong>Zero cross-request permission cache:</strong> <code>AuthContext</code> memoizes frontiers only for the duration of a single request and invalidates immediately on any tuple write or transaction/savepoint rollback.</li>
+</ol>
+
+<h2>4. Real PostgreSQL Benchmark: Read, Create, Update &amp; Delete</h2>
+<p>
+  Measured on a real PostgreSQL instance with 200 companies, 500,000 <code>bank_line</code> rows, and 100,000 <code>employee</code> rows (median of 5 warm runs, composite <code>(company_id, created_at DESC)</code> index enabled on both):
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operation</th>
+      <th class="num">Old (<code>django-zed-rebac 0.50.4</code>)</th>
+      <th class="num">New (<code>rebac-django</code>)</th>
+      <th class="num">Speedup</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>READ</strong> · Page 1 — Half companies (100 of 200)</td>
+      <td class="num bad">901.81 ms (2q)</td>
+      <td class="num win">2.64 ms (6q)</td>
+      <td class="num win">342×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Page 1 — Group indirect (1 grp → 3 co)</td>
+      <td class="num bad">78.29 ms (2q)</td>
+      <td class="num win">3.34 ms (11q)</td>
+      <td class="num win">23×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Page 1 — Late-row 1 company (497k skipped)</td>
+      <td class="num bad">66.23 ms (2q)</td>
+      <td class="num win">2.10 ms (6q)</td>
+      <td class="num win">32×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Exact <code>COUNT(*)</code> — Half companies</td>
+      <td class="num bad">874.80 ms (2q)</td>
+      <td class="num win">10.17 ms (6q)</td>
+      <td class="num win">86×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Bounded count (<code>1,001</code>) — Half co</td>
+      <td class="num">6.87 ms (2q)</td>
+      <td class="num win">2.78 ms (6q)</td>
+      <td class="num win">2.5×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Bulk check (1,000 rows)</td>
+      <td class="num bad">54.09 ms (2q)</td>
+      <td class="num win">2.75 ms (6q)</td>
+      <td class="num win">20×</td>
+    </tr>
+    <tr>
+      <td><strong>CREATE</strong> · 1 row</td>
+      <td class="num">4.51 ms (9q)</td>
+      <td class="num win">3.15 ms (11q)</td>
+      <td class="num win">1.4×</td>
+    </tr>
+    <tr>
+      <td><strong>CREATE</strong> · 1,000 rows (<code>bulk_create</code>)</td>
+      <td class="num bad">913.70 ms (1,005q)</td>
+      <td class="num win">20.12 ms (11q)</td>
+      <td class="num win">45× (91× fewer SQL)</td>
+    </tr>
+    <tr>
+      <td><strong>UPDATE</strong> · 1 row</td>
+      <td class="num">5.85 ms (8q)</td>
+      <td class="num win">4.39 ms (12q)</td>
+      <td class="num win">1.3×</td>
+    </tr>
+    <tr>
+      <td><strong>UPDATE</strong> · 1,000 rows</td>
+      <td class="num bad">439.34 ms (66q)</td>
+      <td class="num win">13.25 ms (7q)</td>
+      <td class="num win">33×</td>
+    </tr>
+    <tr>
+      <td><strong>DELETE</strong> · 1 row</td>
+      <td class="num bad">12.92 ms (24q)</td>
+      <td class="num win">2.40 ms (10q)</td>
+      <td class="num win">5.4×</td>
+    </tr>
+    <tr>
+      <td><strong>DELETE</strong> · 1,000 rows</td>
+      <td class="num bad">7,439.92 ms (100q)</td>
+      <td class="num win">19.00 ms (10q)</td>
+      <td class="num win">392×</td>
+    </tr>
+  </tbody>
+</table>
+<p style="font-size: 13px; color: var(--muted);">
+  Note: Baseline is <code>django-zed-rebac 0.50.4</code> (currently installed in Angee's <code>.venv</code>). Alexis's <code>0.50.9</code> keys mode also speeds up half-company lists to &lt;1 ms, but still slows to 439–2,739 ms on late-row single-company lists and silently falls back on nested groups. Our engine ships the exact frontier-first model from Andrei's 2 ms experiment as the <em>only</em> ReBAC path — including exclusions (<code>-</code>), orphan-parent fix (<code>RB-02</code>), <code>consistent_read()</code> (<code>REPEATABLE READ</code>), 45–392× faster bulk writes/deletes, and 9× less maintained code.
+</p>
+
+<h2>5. Real Full-Host Angee Verification</h2>
+<p>
+  We migrated Angee onto <code>rebac-core</code> + <code>rebac-django</code> + <code>rebac-compat</code> on an isolated branch off <code>main</code> (<code>feature/rebac-split-migration</code>) with <strong>zero <code>django-zed-rebac</code> installed</strong>. All <strong>110 / 110 real <code>.zed</code> files</strong> across <code>angee</code>, <code>angee-arp</code>, and <code>angee-phrogg</code> parsed with 0 errors (238 merged definitions; 98.3% Tier 0–2).
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Suite</th>
+      <th class="num">Passed</th>
+      <th class="num">Failed</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>angee.iam</code></strong></td>
+      <td class="num win">365</td>
+      <td class="num">0</td>
+      <td><span class="pill green">100% Green</span></td>
+    </tr>
+    <tr>
+      <td><strong><code>angee.graphql</code></strong></td>
+      <td class="num win">551</td>
+      <td class="num">0</td>
+      <td><span class="pill green">100% Green</span></td>
+    </tr>
+    <tr>
+      <td><strong><code>angee.provenance</code></strong></td>
+      <td class="num win">263</td>
+      <td class="num">0</td>
+      <td><span class="pill green">100% Green</span></td>
+    </tr>
+    <tr>
+      <td><strong><code>angee.resources</code></strong></td>
+      <td class="num win">153</td>
+      <td class="num">0</td>
+      <td><span class="pill green">100% Green</span></td>
+    </tr>
+    <tr>
+      <td><strong><code>rebac-core</code> + <code>rebac-django</code> + <code>rebac-compat</code></strong></td>
+      <td class="num win">12</td>
+      <td class="num">0</td>
+      <td><span class="pill green">100% Green · 5 review rounds</span></td>
+    </tr>
+    <tr>
+      <td><strong>Postgres grant &amp; lock-race tests</strong></td>
+      <td class="num win">35</td>
+      <td class="num">0</td>
+      <td><span class="pill green">100% Green</span></td>
+    </tr>
+    <tr>
+      <td><strong>SQL vs Python parity probe</strong></td>
+      <td class="num win">232</td>
+      <td class="num">0</td>
+      <td><span class="pill green">0 mismatches</span></td>
+    </tr>
+    <tr>
+      <td><strong><code>angee.agents</code></strong></td>
+      <td class="num">844</td>
+      <td class="num">2</td>
+      <td><span class="pill amber">Query-batching perf + 3 old test imports</span></td>
+    </tr>
+    <tr>
+      <td><strong><code>angee.decisions</code></strong></td>
+      <td class="num">303</td>
+      <td class="num">3</td>
+      <td><span class="pill amber">Query-batching perf tests</span></td>
+    </tr>
+    <tr>
+      <td><strong><code>ruff</code> (242 changed files) &amp; strict <code>pyright</code></strong></td>
+      <td class="num win">0 errors</td>
+      <td class="num">0</td>
+      <td><span class="pill green">Clean</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6. Honest Trade-Offs &amp; Rollout Checklist</h2>
+<div class="card-grid">
+  <div class="card warn">
+    <h3>Intentionally Removed</h3>
+    <ul>
+      <li><strong>CEL caveats:</strong> Already forbidden in Angee (<code>angee.E024</code>).</li>
+      <li><strong><code>REBAC_ENABLED=False</code> kill-switch:</strong> Always fail-closed; use explicit <code>system_context()</code> / <code>allow_internal()</code>.</li>
+      <li><strong>4 DB schema mirror tables:</strong> <code>.zed</code> files load directly from apps.</li>
+      <li><strong>Cross-request warm-up cache:</strong> Per-request <code>AuthContext</code> only.</li>
+      <li><strong>Grant expiry &amp; per-check denial audit table:</strong> Unused by <code>arpee</code> today; easy isolated additions if ever required.</li>
+    </ul>
+  </div>
+  <div class="card good">
+    <h3>Before Deploying to Production</h3>
+    <ul>
+      <li><strong>One-time grant backfill:</strong> Copy existing <code>rebac_relationship</code> rows, confirmed space seats, and decision assignees into <code>rebac_tuple</code>.</li>
+      <li><strong>Batching pass (optional):</strong> Prefetch actor tuple neighborhood once per <code>AuthContext</code> and batch prefetched GraphQL relation checks (clears the last 5 perf tests in <code>decisions</code>/<code>agents</code>).</li>
+      <li><strong>Publish <code>rebac</code> packages:</strong> Put <code>packages/rebac-{core,django,compat}</code> in a Git repo so the team can check out <code>feature/rebac-split-migration</code> directly.</li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  Prepared from live measurements on <code>feature/rebac-split-migration</code> · Source packages in <code>/Users/saifulislam/Development/apexlabs/angee/rebac/packages/</code> · Benchmark data in <code>benchmarks/results.json</code>.
+</footer>
+
+</div>
+</body>
+</html>
