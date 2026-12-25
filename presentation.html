@@ -184,9 +184,9 @@
 
 <header>
   <div class="eyebrow">Angee Architecture Review · December 2026</div>
-  <h1>A 9× Smaller, 24×–355× Faster ReBAC Architecture for Angee</h1>
+  <h1>A 9× Smaller, Faster ReBAC Architecture for Angee</h1>
   <p class="subtitle">
-    Why our current ReBAC setup grew to 42,433 lines and slowed down large lists, how splitting it into a pure-Python core + thin Django adapter fixes every edge case, and the real PostgreSQL &amp; full-host Angee test proof.
+    Why our current ReBAC setup grew to 42,433 lines and slowed down large lists &amp; bulk writes, how splitting it into a pure-Python core + thin Django adapter beats even <code>django-zed-rebac 0.51.0</code> with <code>keys</code> mode on, and the real PostgreSQL &amp; full-host Angee test proof.
   </p>
 
   <div class="kpi-grid">
@@ -195,16 +195,16 @@
       <div class="kpi-label">Smaller ReBAC stack<br/>(42,433 → 4,648 LOC)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-num">392×</div>
-      <div class="kpi-label">Faster 1,000-row bulk delete<br/>(7,440 ms → 19.0 ms)</div>
+      <div class="kpi-num">182×</div>
+      <div class="kpi-label">Faster late-row read vs 0.51.0 keys<br/>(343 ms → 1.88 ms)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">309×</div>
+      <div class="kpi-label">Faster 1,000-row bulk delete<br/>(5,700 ms → 18.4 ms)</div>
     </div>
     <div class="kpi">
       <div class="kpi-num">1,344 / 1,344</div>
       <div class="kpi-label">Core Angee suites passing<br/>(iam, graphql, provenance, resources)</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-num">−1,475</div>
-      <div class="kpi-label">Net lines deleted inside<br/>Angee itself</div>
     </div>
   </div>
 </header>
@@ -304,97 +304,110 @@
   <li><strong>Zero cross-request permission cache:</strong> <code>AuthContext</code> memoizes frontiers only for the duration of a single request and invalidates immediately on any tuple write or transaction/savepoint rollback.</li>
 </ol>
 
-<h2>4. Real PostgreSQL Benchmark: Read, Create, Update &amp; Delete</h2>
+<h2>4. Real PostgreSQL Benchmark: <code>django-zed-rebac 0.51.0</code> (off vs keys) vs New</h2>
 <p>
-  Measured on a real PostgreSQL instance with 200 companies, 500,000 <code>bank_line</code> rows, and 100,000 <code>employee</code> rows (median of 5 warm runs, composite <code>(company_id, created_at DESC)</code> index enabled on both):
+  Measured on a real PostgreSQL instance with 200 companies, 500,000 <code>bank_line</code> rows, and 100,000 <code>employee</code> rows (median of 5 warm runs, composite <code>(company_id, created_at DESC)</code> index enabled on all three, flat <code>auth/group</code> schema so <code>0.51.0</code>'s <code>REBAC_ROW_SCOPE="keys"</code> genuinely activates):
 </p>
 
 <table>
   <thead>
     <tr>
       <th>Operation</th>
-      <th class="num">Old (<code>django-zed-rebac 0.50.4</code>)</th>
+      <th class="num"><code>0.51.0</code> keys=off</th>
+      <th class="num"><code>0.51.0</code> keys=on</th>
       <th class="num">New (<code>rebac-django</code>)</th>
-      <th class="num">Speedup</th>
+      <th class="num">vs 0.51.0 keys</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><strong>READ</strong> · Page 1 — Half companies (100 of 200)</td>
-      <td class="num bad">901.81 ms (2q)</td>
-      <td class="num win">2.64 ms (6q)</td>
-      <td class="num win">342×</td>
-    </tr>
-    <tr>
-      <td><strong>READ</strong> · Page 1 — Group indirect (1 grp → 3 co)</td>
-      <td class="num bad">78.29 ms (2q)</td>
-      <td class="num win">3.34 ms (11q)</td>
-      <td class="num win">23×</td>
-    </tr>
-    <tr>
-      <td><strong>READ</strong> · Page 1 — Late-row 1 company (497k skipped)</td>
-      <td class="num bad">66.23 ms (2q)</td>
-      <td class="num win">2.10 ms (6q)</td>
-      <td class="num win">32×</td>
-    </tr>
-    <tr>
-      <td><strong>READ</strong> · Exact <code>COUNT(*)</code> — Half companies</td>
-      <td class="num bad">874.80 ms (2q)</td>
-      <td class="num win">10.17 ms (6q)</td>
-      <td class="num win">86×</td>
-    </tr>
-    <tr>
-      <td><strong>READ</strong> · Bounded count (<code>1,001</code>) — Half co</td>
-      <td class="num">6.87 ms (2q)</td>
-      <td class="num win">2.78 ms (6q)</td>
-      <td class="num win">2.5×</td>
-    </tr>
-    <tr>
-      <td><strong>READ</strong> · Bulk check (1,000 rows)</td>
-      <td class="num bad">54.09 ms (2q)</td>
-      <td class="num win">2.75 ms (6q)</td>
-      <td class="num win">20×</td>
-    </tr>
-    <tr>
-      <td><strong>CREATE</strong> · 1 row</td>
-      <td class="num">4.51 ms (9q)</td>
-      <td class="num win">3.15 ms (11q)</td>
-      <td class="num win">1.4×</td>
-    </tr>
-    <tr>
-      <td><strong>CREATE</strong> · 1,000 rows (<code>bulk_create</code>)</td>
-      <td class="num bad">913.70 ms (1,005q)</td>
-      <td class="num win">20.12 ms (11q)</td>
-      <td class="num win">45× (91× fewer SQL)</td>
-    </tr>
-    <tr>
-      <td><strong>UPDATE</strong> · 1 row</td>
-      <td class="num">5.85 ms (8q)</td>
-      <td class="num win">4.39 ms (12q)</td>
+      <td class="num bad">715.03 ms (2q)</td>
+      <td class="num">3.79 ms (2q)</td>
+      <td class="num win">2.87 ms (6q)</td>
       <td class="num win">1.3×</td>
     </tr>
     <tr>
+      <td><strong>READ</strong> · Page 1 — Group indirect (1 grp → 3 co)</td>
+      <td class="num bad">187.97 ms (2q)</td>
+      <td class="num">4.88 ms (2q)</td>
+      <td class="num win">3.32 ms (10q)</td>
+      <td class="num win">1.5×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Page 1 — Late-row 1 company (497k skipped)</td>
+      <td class="num bad">117.56 ms (2q)</td>
+      <td class="num bad">343.09 ms (2q)</td>
+      <td class="num win">1.88 ms (6q)</td>
+      <td class="num win">182×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Exact <code>COUNT(*)</code> — Half companies</td>
+      <td class="num bad">640.11 ms (2q)</td>
+      <td class="num bad">62.39 ms (2q)</td>
+      <td class="num win">19.96 ms (6q)</td>
+      <td class="num win">3.1×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Bounded count (<code>1,001</code>) — Half co</td>
+      <td class="num bad">583.17 ms (2q)</td>
+      <td class="num">4.30 ms (2q)</td>
+      <td class="num win">3.38 ms (6q)</td>
+      <td class="num win">1.3×</td>
+    </tr>
+    <tr>
+      <td><strong>READ</strong> · Bulk check (1,000 rows)</td>
+      <td class="num bad">60.01 ms (2q)</td>
+      <td class="num">27.57 ms (2q)</td>
+      <td class="num win">3.11 ms (5q)</td>
+      <td class="num win">8.9×</td>
+    </tr>
+    <tr>
+      <td><strong>CREATE</strong> · 1 row</td>
+      <td class="num">4.66 ms (9q)</td>
+      <td class="num">4.16 ms (9q)</td>
+      <td class="num win">3.43 ms (10q)</td>
+      <td class="num win">1.2×</td>
+    </tr>
+    <tr>
+      <td><strong>CREATE</strong> · 1,000 rows (<code>bulk_create</code>)</td>
+      <td class="num bad">742.58 ms (1,005q)</td>
+      <td class="num bad">708.40 ms (1,005q)</td>
+      <td class="num win">21.09 ms (10q)</td>
+      <td class="num win">34× (100× fewer SQL)</td>
+    </tr>
+    <tr>
+      <td><strong>UPDATE</strong> · 1 row</td>
+      <td class="num">6.21 ms (8q)</td>
+      <td class="num">4.97 ms (8q)</td>
+      <td class="num win">3.18 ms (11q)</td>
+      <td class="num win">1.6×</td>
+    </tr>
+    <tr>
       <td><strong>UPDATE</strong> · 1,000 rows</td>
-      <td class="num bad">439.34 ms (66q)</td>
-      <td class="num win">13.25 ms (7q)</td>
-      <td class="num win">33×</td>
+      <td class="num bad">351.16 ms (66q)</td>
+      <td class="num bad">341.27 ms (66q)</td>
+      <td class="num win">11.94 ms (6q)</td>
+      <td class="num win">29×</td>
     </tr>
     <tr>
       <td><strong>DELETE</strong> · 1 row</td>
-      <td class="num bad">12.92 ms (24q)</td>
-      <td class="num win">2.40 ms (10q)</td>
-      <td class="num win">5.4×</td>
+      <td class="num bad">12.20 ms (24q)</td>
+      <td class="num bad">11.01 ms (24q)</td>
+      <td class="num win">2.43 ms (9q)</td>
+      <td class="num win">4.5×</td>
     </tr>
     <tr>
       <td><strong>DELETE</strong> · 1,000 rows</td>
-      <td class="num bad">7,439.92 ms (100q)</td>
-      <td class="num win">19.00 ms (10q)</td>
-      <td class="num win">392×</td>
+      <td class="num bad">5,836.84 ms (100q)</td>
+      <td class="num bad">5,700.09 ms (100q)</td>
+      <td class="num win">18.44 ms (9q)</td>
+      <td class="num win">309×</td>
     </tr>
   </tbody>
 </table>
 <p style="font-size: 13px; color: var(--muted);">
-  Note: Baseline is <code>django-zed-rebac 0.50.4</code> (currently installed in Angee's <code>.venv</code>). Alexis's <code>0.50.9</code> keys mode also speeds up half-company lists to &lt;1 ms, but still slows to 439–2,739 ms on late-row single-company lists and silently falls back on nested groups. Our engine ships the exact frontier-first model from Andrei's 2 ms experiment as the <em>only</em> ReBAC path — including exclusions (<code>-</code>), orphan-parent fix (<code>RB-02</code>), <code>consistent_read()</code> (<code>REPEATABLE READ</code>), 45–392× faster bulk writes/deletes, and 9× less maintained code.
+  <strong>Silent fallback proof:</strong> When nested groups (<code>relation member: auth/user | auth/group#member</code>) are declared in the schema—even with 0 nested rows in the DB—<code>0.51.0</code>'s <code>keys</code> mode silently falls back to <strong>670.26 ms</strong> on Page 1 with no warning, while <code>rebac-django</code> stays at <strong>2.61 ms</strong>.
 </p>
 
 <h2>5. Real Full-Host Angee Verification</h2>

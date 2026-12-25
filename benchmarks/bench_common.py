@@ -25,7 +25,7 @@ definition angee/role {
 }
 
 definition auth/group {
-    relation member: auth/user | auth/group#member
+    relation member: auth/user
 }
 
 definition bench/company {

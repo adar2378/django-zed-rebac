@@ -9,6 +9,11 @@ from bench_common import DB_HOST, DB_NAME, DB_PORT, SCHEMA_ZED, build_grant_tupl
 from django.conf import settings
 
 USE_COMPOSITE = os.environ.get("BENCH_COMPOSITE_INDEX", "0") == "1"
+ROW_SCOPE = os.environ.get("BENCH_ROW_SCOPE", "")
+
+_extra_settings: dict[str, object] = {}
+if ROW_SCOPE:
+    _extra_settings["REBAC_ROW_SCOPE"] = ROW_SCOPE
 
 settings.configure(
     DEBUG=True,
@@ -25,6 +30,7 @@ settings.configure(
     REBAC_ENABLED=True,
     REBAC_STRICT_MODE=True,
     REBAC_AUDIT_ENABLED=False,
+    **_extra_settings,
 )
 django.setup()
 
